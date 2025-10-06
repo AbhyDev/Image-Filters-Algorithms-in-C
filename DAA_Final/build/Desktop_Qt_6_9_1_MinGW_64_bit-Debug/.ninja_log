@@ -1,0 +1,10 @@
+# ninja log v6
+7	893	7708592576929013	ImageProcessor_autogen/timestamp	b2ebc02c87f9b359
+7	893	7708592576929013	ImageProcessor_autogen/mocs_compilation.cpp	b2ebc02c87f9b359
+7	893	7708592576929013	D:/edgd/build/Desktop_Qt_6_9_1_MinGW_64_bit-Debug/ImageProcessor_autogen/timestamp	b2ebc02c87f9b359
+7	893	7708592576929013	D:/edgd/build/Desktop_Qt_6_9_1_MinGW_64_bit-Debug/ImageProcessor_autogen/mocs_compilation.cpp	b2ebc02c87f9b359
+914	1049	7708592578300458	CMakeFiles/ImageProcessor.dir/helpers.c.obj	a441a9bc85b037db
+898	3576	7708592578137746	CMakeFiles/ImageProcessor.dir/ImageProcessor_autogen/mocs_compilation.cpp.obj	a1f1d62391e9a96c
+903	3640	7708592578190637	CMakeFiles/ImageProcessor.dir/main.cpp.obj	bd6fdee0e13ac329
+908	4366	7708592578243514	CMakeFiles/ImageProcessor.dir/mainwindow.cpp.obj	d739b14d0cf4886b
+4395	4981	7708592613102502	ImageProcessor.exe	854cd4825269e2da
