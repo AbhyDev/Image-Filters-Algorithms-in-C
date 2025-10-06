@@ -139,4 +139,4 @@ Image Filters Algorithms in C/
 
 ## License
 
-No license file is currently present in the repository. Add one (e.g., MIT, Apache 2.0) if you plan to distribute or accept contributions.
+Released under the [Apache License 2.0](./LICENSE). When contributing, include the Apache header in new source files and keep attribution notices intact.
