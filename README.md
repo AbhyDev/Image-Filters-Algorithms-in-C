@@ -21,7 +21,7 @@ A Qt 6 desktop app and a companion CLI that showcase classic image-processing fi
 
 ## Highlights
 
-- **Two front-ends, one core** – the same `helpers.c` kernels drive both a Qt Widgets GUI and a minimalist command-line utility.
+- **Two front-ends, shared logic** – both the Qt Widgets GUI and the minimalist command-line utility implement the same filter algorithms via their own `helpers.c` kernels.
 - **Pixel-perfect control** – each effect manipulates tightly packed `RGBTRIPLE` buffers with no framework-specific abstractions in the way.
 - **Teaching friendly** – clear C implementations of grayscale, sepia, reflection, box blur, and Sobel edge detection.
 - **Ready-to-run assets** – sample BMPs (`courtyard.bmp`, `sample1.bmp`) are included for quick experimentation.
@@ -32,7 +32,7 @@ Sample bitmaps live at the repo root for manual testing. Capture and add your ow
 
 ## Filter Catalog
 
-All filters share the signature `void filter(int height, int width, RGBTRIPLE *image)`, operate in-place on a row-major buffer, and clamp every channel to $[0, 255]$ when required.
+The GUI filters use the signature `void filter(int height, int width, RGBTRIPLE *image)` (flat buffer), while the CLI filters use `void filter(int height, int width, RGBTRIPLE image[height][width])` (2D VLA). Both operate in-place and clamp every channel to $[0, 255]$ when required.
 
 | Filter | Flag | Description |
 | --- | --- | --- |
@@ -44,12 +44,17 @@ All filters share the signature `void filter(int height, int width, RGBTRIPLE *i
 
 ## Architecture
 
-- **Kernel layer** (`helpers.c/.h`, `bmp.h`): pure C code that owns the filter logic and pixel representations.
 - **Qt GUI** (`DAA_Final/`):
+  - Contains its own `helpers.c/.h` and `bmp.h` for filter kernels and pixel representations.
+  - Filters use a flat `RGBTRIPLE *` buffer signature for compatibility with Qt's image handling.
   - `MainWindow` manages `QImage` instances for the original and processed frames.
   - On *Apply*, the GUI flattens the image into a contiguous `RGBTRIPLE` array, invokes the selected filter, then hydrates a new `QImage` for display.
   - `CMakeLists.txt` bundles the Qt dependencies and copies the required MinGW DLLs alongside the built executable for easy distribution.
-- **CLI reference** (`DAA_Orignal/`): reads/writes 24-bit BMPs directly, applies a single filter selected by a short flag, and preserves BMP padding.
+- **CLI reference** (`DAA_Orignal/`):
+  - Contains its own `helpers.c/.h` and `bmp.h` with 2D VLA-based filter signatures.
+  - Reads/writes 24-bit BMPs directly, applies a single filter selected by a short flag, and preserves BMP padding.
+
+> **Note:** The filter implementations are duplicated across both directories with slightly different signatures. When extending or modifying filters, remember to update both versions to keep them in sync.
 
 ## Getting Started
 
@@ -69,7 +74,7 @@ cmake -S DAA_Final -B DAA_Final/build -G Ninja -DCMAKE_PREFIX_PATH="C:/Qt/6.9.1/
 cmake --build DAA_Final/build
 ```
 
-The post-build steps copy `qt6core.dll`, `qt6gui.dll`, `qt6widgets.dll`, `libgcc_s_seh-1.dll`, and the `platforms/qwindows.dll` plugin into the output directory. Add any missing DLLs if the app complains at runtime (e.g., `libstdc++-6.dll`, `libwinpthread-1.dll`).
+The post-build steps copy `qt6core.dll`, `qt6gui.dll`, `qt6widgets.dll`, `libgcc_s_seh-1.dll`, and the `platforms/qwindows.dll` plugin into the output directory. Add any missing DLLs if the app complains at runtime.
 
 ### Run the Qt GUI
 
@@ -110,23 +115,34 @@ Flags map one-to-one to the GUI filters: `-g` (grayscale), `-s` (sepia), `-r` (r
 ## Project Layout
 
 ```
-Image Filters Algorithms in C/
-├── DAA_Final/            # Qt 6 GUI front-end, CMake project
-│   ├── helpers.c/.h      # Filter kernels shared between GUI and CLI
-│   ├── main.cpp          # QApplication entry point
-│   ├── mainwindow.*      # Qt Widgets UI logic and layout
-│   └── build/            # Generated build tree (outside of Git is recommended)
-├── DAA_Orignal/          # CLI reference implementation with Makefile
-│   ├── filter.c          # BMP reader/writer + filter dispatcher
-│   └── helpers.*         # Same kernels, included for standalone build
-├── courtyard.bmp         # Sample input image
-└── sample1.bmp           # Additional sample
+Image-Filters-Algorithms-in-C/
+├── DAA_Final/              # Qt 6 GUI front-end, CMake project
+│   ├── bmp.h               # BMP header structures and RGBTRIPLE definition
+│   ├── helpers.c           # Filter kernels (flat buffer signature)
+│   ├── helpers.h           # Filter function declarations
+│   ├── main.cpp            # QApplication entry point
+│   ├── mainwindow.cpp      # Qt Widgets UI logic
+│   ├── mainwindow.h        # MainWindow class declaration
+│   ├── mainwindow.ui       # Qt Designer UI layout
+│   ├── CMakeLists.txt      # CMake build configuration
+│   └── CMakeLists.txt.user # Qt Creator user settings (local)
+├── DAA_Orignal/            # CLI reference implementation
+│   ├── bmp.h               # BMP header structures (identical to GUI version)
+│   ├── helpers.c           # Filter kernels (2D VLA signature)
+│   ├── helpers.h           # Filter function declarations
+│   ├── filter.c            # BMP reader/writer + filter dispatcher
+│   └── Makefile            # Build script for CLI
+├── courtyard.bmp           # Sample input image
+├── sample1.bmp             # Additional sample
+├── .gitignore              # Git ignore rules
+├── LICENSE                 # Apache License 2.0
+└── README.md               # This file
 ```
 
 ## Extending the Filters
 
-1. Add your new kernel to `helpers.c` and declare it in `helpers.h` with the same `(height, width, RGBTRIPLE *)` signature.
-2. **GUI:** append the filter name and short flag to `MainWindow`'s combo box (constructor) and extend the `switch` in `on_btnApply_clicked()`.
+1. Add your new kernel to **both** `DAA_Final/helpers.c` (flat buffer) and `DAA_Orignal/helpers.c` (2D VLA) and declare it in the respective `helpers.h` files.
+2. **GUI:** append the filter name and short flag to `MainWindow`'s combo box (constructor) and extend the `switch` in `on_btnApply_clicked().`
 3. **CLI:** update `filters` in `DAA_Orignal/filter.c`, add a matching `case`, and rebuild.
 4. If the filter needs access to the original pixels while writing results (e.g., convolution), follow the `blur`/`edges` pattern: allocate a temporary copy, guard `malloc`, and `free` it before returning.
 
