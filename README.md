@@ -117,7 +117,7 @@ Flags map one-to-one to the GUI filters: `-g` (grayscale), `-s` (sepia), `-r` (r
 ```
 Image-Filters-Algorithms-in-C/
 ├── DAA_Final/              # Qt 6 GUI front-end, CMake project
-│   ├── bmp.h               # BMP header structures and RGBTRIPLE definition
+  ├── bmp.h               # BMP header structures and RGBTRIPLE definition
 │   ├── helpers.c           # Filter kernels (flat buffer signature)
 │   ├── helpers.h           # Filter function declarations
 │   ├── main.cpp            # QApplication entry point
@@ -142,7 +142,7 @@ Image-Filters-Algorithms-in-C/
 ## Extending the Filters
 
 1. Add your new kernel to **both** `DAA_Final/helpers.c` (flat buffer) and `DAA_Orignal/helpers.c` (2D VLA) and declare it in the respective `helpers.h` files.
-2. **GUI:** append the filter name and short flag to `MainWindow`'s combo box (constructor) and extend the `switch` in `on_btnApply_clicked().`
+2. **GUI:** append the filter name and short flag to `MainWindow`'s combo box (constructor) and extend the `switch` in `on_btnApply_clicked()`.
 3. **CLI:** update `filters` in `DAA_Orignal/filter.c`, add a matching `case`, and rebuild.
 4. If the filter needs access to the original pixels while writing results (e.g., convolution), follow the `blur`/`edges` pattern: allocate a temporary copy, guard `malloc`, and `free` it before returning.
 
